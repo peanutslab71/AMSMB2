@@ -1434,7 +1434,13 @@ extension SMB2Manager {
         client.domain = _domain
         client.workstation = _workstation
         client.user = _user
-        client.password = _password
+        // An empty password must mean an anonymous/guest session (as the macOS
+        // client behaves). Setting the empty string forces a full NTLM exchange
+        // with a hash of "", which some servers (e.g. embedded NAS/streamer
+        // firmware) reject or drop the connection on.
+        if !_password.isEmpty {
+            client.password = _password
+        }
         client.timeout = _timeout
     }
 
